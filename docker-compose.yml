@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: chatbot-backend
+    ports:
+      - "5000:5000"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/chatbot
+      - AWS_REGION=${AWS_REGION}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - LEX_BOT_ID=${LEX_BOT_ID}
+      - LEX_BOT_ALIAS_ID=${LEX_BOT_ALIAS_ID}
+    depends_on:
+      - mongo
+    networks:
+      - chatbot-net
+
+  frontend:
+    build: ./frontend
+    container_name: chatbot-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - chatbot-net
+
+  mongo:
+    image: mongo:6
+    container_name: chatbot-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - chatbot-net
+
+volumes:
+  mongo-data:
+
+networks:
+  chatbot-net:
+    driver: bridge
